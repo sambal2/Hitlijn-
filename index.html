@@ -35,6 +35,8 @@ header h1{font-size:34px;letter-spacing:-.02em}header h1 span{color:var(--hot)}
 .slot.sel{border-style:solid;border-color:var(--hot);background:rgba(255,84,112,.15);color:var(--ink);font-weight:700}
 .big{font-size:clamp(56px,18vw,88px);font-weight:800;line-height:1;color:var(--hot)}
 .ok{color:var(--mint)}
+.yc img{width:52px;height:52px;border-radius:8px;object-fit:cover;flex:none;margin-left:auto}
+.hoes{display:block;width:min(64vw,260px);aspect-ratio:1;object-fit:cover;border-radius:14px;margin:0 auto 14px;box-shadow:0 10px 30px rgba(26,15,28,.35)}
 .field{display:flex;gap:8px;margin-bottom:8px}.field input{flex:1;font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 12px;min-height:48px}
 .step{display:flex;align-items:center;gap:10px}.step b{font-size:22px;width:2ch;text-align:center}.step button{width:48px;padding:0}
 label.tg{display:flex;align-items:center;gap:10px;min-height:44px}
@@ -710,22 +712,25 @@ const L=()=>T[st.lang]||T.nl;
 const disc=()=>`<svg class="disc" viewBox="0 0 200 200" aria-hidden="true"><g class="spin"><circle cx="100" cy="100" r="96" fill="#120814"/>${[86,76,66,56].map(r=>`<circle cx="100" cy="100" r="${r}" fill="none" stroke="#2b1630" stroke-width="2"/>`).join('')}<path d="M100 8 A92 92 0 0 1 180 54" stroke="#ff5470" stroke-width="3" fill="none" opacity=".6"/><circle cx="100" cy="100" r="34" fill="#ff5470"/><circle cx="100" cy="100" r="34" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="6" stroke-dasharray="6 10"/><text x="100" y="107" text-anchor="middle" font-family="Rubik" font-weight="800" font-size="20" fill="#fff">?</text><circle cx="100" cy="100" r="4" fill="#120814"/></g></svg>`;
 const P=()=>st.players[st.turn];
 const sorted=p=>p.cards.map(i=>S[i]).sort((a,b)=>a.y-b.y);
-const yc=s=>`<div class="yc" style="background:${col(s.y)}"><b>${s.y}</b><div>${esc(s.t)}<small>${esc(s.a)}</small></div></div>`;
+const yc=s=>`<div class="yc" style="background:${col(s.y)}"><b>${s.y}</b><div>${esc(s.t)}<small>${esc(s.a)}</small></div>${img(S.indexOf(s),'')}</div>`;
 const score=()=>`<div class="score">${st.players.map((p,i)=>`<span class="chip ${i===st.turn?'on':''}">${esc(p.name)} · ${p.cards.length}/${st.target} · ${p.tokens}🪙</span>`).join('')}</div>`;
 const pool=()=>S.map((s,i)=>i).filter(i=>S[i].y>=st.from&&S[i].y<=(st.to||2029)&&(S[i].r!=='nl'||st.nl)&&(S[i].r!=='za'||st.za));
 const audio=new Audio();let pv={id:null,url:undefined},playing=false;
 audio.addEventListener('ended',()=>{playing=false;render()});
 function jsonp(url){return new Promise((res,rej)=>{const cb='cb'+Math.random().toString(36).slice(2),sc=document.createElement('script');const done=()=>{clearTimeout(to);delete window[cb];sc.remove()};const to=setTimeout(()=>{done();rej()},7000);window[cb]=d=>{done();res(d)};sc.onerror=()=>{done();rej()};sc.src=url+'&callback='+cb;document.head.appendChild(sc)})}
 const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
-const BAD=/live|remix|karaoke|cover|instrumental|acoustic|tribute|version|edit\b(?!.*radio)/i;
+const BAD=/\b(live|remix|karaoke|cover|instrumental|acoustic|tribute|version|edit)\b/i;
 async function find(s){const main=s.a.split(/ ft\.| feat\.| & | x |,/i)[0].trim(),title=s.t.replace(/\(.*?\)/g,'').trim();
  const key=norm(main).split(' ').filter(w=>w.length>1&&w!=='the')[0]||norm(main),nt=norm(title);
  const ok=(tn,an)=>norm(an).includes(key)&&norm(tn.replace(/\(.*?\)|\[.*?\]/g,'')).startsWith(nt)&&!BAD.test(tn.replace(/radio edit|remaster(ed)?( \d{4})?|7"? ?(version|edit)|single version|mono|stereo/ig,''));
- try{const d=await jsonp('https://itunes.apple.com/search?entity=song&limit=25&country=NL&term='+encodeURIComponent(title+' '+main));const r=(d.results||[]).find(x=>x.previewUrl&&ok(x.trackName,x.artistName));if(r)return r.previewUrl}catch(e){}
- try{const d=await jsonp('https://api.deezer.com/search?output=jsonp&q='+encodeURIComponent(`artist:"${main}" track:"${title}"`));const r=(d.data||[]).find(x=>x.preview&&ok(x.title,x.artist?.name||''));if(r)return r.preview}catch(e){}
+ try{const d=await jsonp('https://itunes.apple.com/search?entity=song&limit=25&country=NL&term='+encodeURIComponent(title+' '+main));const r=(d.results||[]).find(x=>x.previewUrl&&ok(x.trackName,x.artistName));if(r)return{u:r.previewUrl,art:(r.artworkUrl100||'').replace('100x100','600x600')}}catch(e){}
+ try{const d=await jsonp('https://api.deezer.com/search?output=jsonp&q='+encodeURIComponent(`artist:"${main}" track:"${title}"`));const r=(d.data||[]).find(x=>x.preview&&ok(x.title,x.artist?.name||''));if(r)return{u:r.preview,art:r.album?.cover_big||''}}catch(e){}
  return null}
 let miss=0;
-function prep(){const id=st.cur;if(pv.id===id)return;stop();pv={id,url:undefined};find(S[id]).then(u=>{if(pv.id!==id)return;if(u){miss=0;pv.url=u;audio.src=u;render()}else if(++miss<8&&st.phase==='listen'){st.cur=take();save();render()}else{pv.url=null;render()}})}
+function setArt(id,a){if(a&&/^https:/.test(a)){(st.art=st.art||{})[id]=a;save()}}
+const img=(id,c)=>st.art&&st.art[id]?`<img class="${c}" src="${esc(st.art[id])}" alt="" onerror="this.remove()">`:'';
+async function startArt(){const g=st.players;for(const p of g)for(const id of p.cards.slice(0,1)){const f=await find(S[id]);if(st.players!==g)return;if(f){setArt(id,f.art);if(st.phase==='place')render()}}}
+function prep(){const id=st.cur;if(pv.id===id)return;stop();pv={id,url:undefined};find(S[id]).then(f=>{if(pv.id!==id)return;if(f){miss=0;pv.url=f.u;audio.src=f.u;setArt(id,f.art);render()}else if(++miss<8&&st.phase==='listen'){st.cur=take();save();render()}else{pv.url=null;render()}})}
 function stop(){try{audio.pause()}catch(e){}playing=false}
 const W={195:.4,196:.6,197:1,198:1,199:1,200:.7,201:.6,202:.4};
 function take(){if(!st.deck.length)st.deck=st.pool.slice();const dec=i=>Math.floor(S[i].y/10),ds=[...new Set(st.deck.map(dec))],tot=ds.reduce((a,d)=>a+(W[d]||1),0);let r=Math.random()*tot,d=ds[ds.length-1];for(const x of ds){r-=W[x]||1;if(r<0){d=x;break}}const c=st.deck.filter(i=>dec(i)===d),k=c[Math.floor(Math.random()*c.length)];st.deck.splice(st.deck.indexOf(k),1);return k}
@@ -734,7 +739,7 @@ function start(){
  const names=st.names.map(n=>n.trim()).filter(Boolean);if(!names.length)return;
  st.pool=pool();if(st.pool.length<names.length+5)return;st.deck=shuffle(st.pool.slice());
  st.players=names.map(name=>({name,cards:[take()],tokens:2}));
- st.turn=0;st.phase='listen';draw();save();render();
+ st.art={};st.turn=0;st.phase='listen';draw();save();render();startArt();
 }
 function render(){
  const t=L();
@@ -769,7 +774,7 @@ function render(){
   <div style="position:sticky;bottom:0;padding:12px 0;background:var(--bg)"><button class="btn" data-a="check" style="width:100%;font-size:18px;${st.pick==null?'opacity:.5':''}" ${st.pick==null?'disabled':''}>${t.reveal}</button></div>`;
  } else if(st.phase==='reveal'){
   const s=S[st.cur];
-  b=`${score()}<div class="card" style="text-align:center;background:${col(s.y)};color:#1a0f1c;border:0">
+  b=`${score()}<div class="card" style="text-align:center;background:${col(s.y)};color:#1a0f1c;border:0">${img(st.cur,'hoes')}
   <div class="big" style="color:#1a0f1c">${s.y}</div><div style="font-size:22px;font-weight:700;margin-top:8px">${esc(s.t)}</div><div>${esc(s.a)}</div></div>
   <h2 style="font-size:30px;margin:20px 0 6px;text-align:center" class="${st.ok?'ok':''}">${st.ok?esc(t.good(P().name)):t.bad}</h2>
   ${!st.bonus?`<button class="ghost" data-a="bonus" style="width:100%;margin-top:10px">${t.bonus}</button>`:`<p class="mute" style="text-align:center">${t.got}</p>`}
