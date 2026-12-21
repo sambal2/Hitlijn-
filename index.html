@@ -719,12 +719,24 @@ const audio=new Audio();let pv={id:null,url:undefined},playing=false;
 audio.addEventListener('ended',()=>{playing=false;render()});
 function jsonp(url){return new Promise((res,rej)=>{const cb='cb'+Math.random().toString(36).slice(2),sc=document.createElement('script');const done=()=>{clearTimeout(to);delete window[cb];sc.remove()};const to=setTimeout(()=>{done();rej()},7000);window[cb]=d=>{done();res(d)};sc.onerror=()=>{done();rej()};sc.src=url+'&callback='+cb;document.head.appendChild(sc)})}
 const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
-const BAD=/\b(live|remix|karaoke|cover|instrumental|acoustic|tribute|version|edit)\b/i;
+// Alleen de originele opname: geen live, akoestisch, remix, cover of heropname (ook niet als dat alleen in de albumtitel staat).
+const BAD=/\b(live|remix(es|ed)?|karaoke|covers?|instrumentals?|acoustic|akoestisch|unplugged|stripped|tribute|version|edit|mix|dub|demos?|sessions?|orchestral|symphonic|piano|reprise|rehearsal|outtakes?|a cappella|acapella|sped up|slowed|made famous|in the style of|re-?record(ed|ing)s?|lullab(y|ies))\b/i;
+const OKV=/radio (edit|mix|version)|(re-?)?master(ed)?( version)?|original (mix|version|radio edit)|(7|12)("|”|''| ?inch)? (version|edit|mix)|(single|album|mono|stereo|deluxe|expanded|explicit|international|bonus track|special|anniversary)( (version|edit|mix|edition))/ig;
+const bare=x=>norm(x.replace(/\(.*?\)|\[.*?\]/g,' ').replace(/ [-–] .*$/,'')).replace(/\b(the|and)\b/g,' ').replace(/\bpt\b/g,'part').replace(/\s+/g,' ').trim();
+// Vergelijkt een zoekresultaat met het nummer; hoger is beter, -1 = afkeuren.
+function rate(s,tn,an,al,yr){
+ const main=bare(s.a.split(/ ft\.| feat\.| & | x |,/i)[0]),nt=bare(s.t),t=bare(tn),own=norm(s.t+' '+s.a);
+ const bad=x=>{const m=x.replace(OKV,' ').match(new RegExp(BAD.source,'ig'));return!!m&&m.some(w=>!own.includes(norm(w)))};
+ if(!(' '+bare(an)+' ').includes(' '+main+' ')||!t.startsWith(nt)||bad(tn)||bad(al)||/karaoke|tribute|cover/i.test(an))return -1;
+ const off=yr?Math.abs(yr-s.y):9;
+ if(s.y>=1990&&yr&&off>4)return -1;
+ return 100-Math.min(off,40)+(t===nt?30:0)+(/greatest|best of|hits|collection|essential|now that/i.test(al)?0:5);
+}
+const best=(list,f)=>list.map(x=>[f(x),x]).filter(x=>x[0]>=0).sort((a,b)=>b[0]-a[0]).map(x=>x[1])[0];
 async function find(s){const main=s.a.split(/ ft\.| feat\.| & | x |,/i)[0].trim(),title=s.t.replace(/\(.*?\)/g,'').trim();
- const key=norm(main).split(' ').filter(w=>w.length>1&&w!=='the')[0]||norm(main),nt=norm(title);
- const ok=(tn,an)=>norm(an).includes(key)&&norm(tn.replace(/\(.*?\)|\[.*?\]/g,'')).startsWith(nt)&&!BAD.test(tn.replace(/radio edit|remaster(ed)?( \d{4})?|7"? ?(version|edit)|single version|mono|stereo/ig,''));
- try{const d=await jsonp('https://itunes.apple.com/search?entity=song&limit=25&country=NL&term='+encodeURIComponent(title+' '+main));const r=(d.results||[]).find(x=>x.previewUrl&&ok(x.trackName,x.artistName));if(r)return{u:r.previewUrl,art:(r.artworkUrl100||'').replace('100x100','600x600')}}catch(e){}
- try{const d=await jsonp('https://api.deezer.com/search?output=jsonp&q='+encodeURIComponent(`artist:"${main}" track:"${title}"`));const r=(d.data||[]).find(x=>x.preview&&ok(x.title,x.artist?.name||''));if(r)return{u:r.preview,art:r.album?.cover_big||''}}catch(e){}
+ try{const d=await jsonp('https://itunes.apple.com/search?entity=song&limit=50&country=NL&term='+encodeURIComponent(title+' '+main));const r=best((d.results||[]).filter(x=>x.previewUrl),x=>rate(s,x.trackName||'',x.artistName||'',x.collectionName||'',+(x.releaseDate||'').slice(0,4)));if(r)return{u:r.previewUrl,art:(r.artworkUrl100||'').replace('100x100','600x600')}}catch(e){}
+ const isrc=x=>{const n=/^.{5}\d\d/.test(x.isrc||'')?+x.isrc.slice(5,7):NaN;return isNaN(n)?0:n>40?1900+n:2000+n};
+ try{const d=await jsonp('https://api.deezer.com/search?output=jsonp&q='+encodeURIComponent(`artist:"${main}" track:"${title}"`));const r=best((d.data||[]).filter(x=>x.preview),x=>rate(s,x.title||'',x.artist?.name||'',x.album?.title||'',isrc(x)));if(r)return{u:r.preview,art:r.album?.cover_big||''}}catch(e){}
  return null}
 let miss=0;
 function setArt(id,a){if(a&&/^https:/.test(a)){(st.art=st.art||{})[id]=a;save()}}
