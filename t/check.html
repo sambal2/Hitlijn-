@@ -1,0 +1,200 @@
+<!DOCTYPE html><meta charset="utf-8"><title>c</title><pre id="o">bezig</pre><script>(async()=>{const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const BAD=/\b(live|remix(es|ed)?|karaoke|covers?|instrumentals?|acoustic|akoestisch|unplugged|stripped|tribute|version|edit|mix|dub|demos?|sessions?|orchestral|symphonic|piano|reprise|rehearsal|outtakes?|a cappella|acapella|sped up|slowed|made famous|in the style of|re-?record(ed|ing)s?|lullab(y|ies))\b/i;
+const OKV=/radio (edit|mix|version)|(re-?)?master(ed)?( version)?|original (mix|version|radio edit)|(7|12)("|”|''| ?inch)? (version|edit|mix)|(single|album|mono|stereo|deluxe|expanded|explicit|international|bonus track|special|anniversary)( (version|edit|mix|edition))/ig;
+const bare=x=>norm(x.replace(/\(.*?\)|\[.*?\]/g,' ').replace(/ [-–] .*$/,'')).replace(/\b(the|and)\b/g,' ').replace(/\bpt\b/g,'part').replace(/\s+/g,' ').trim();
+// Vergelijkt een zoekresultaat met het nummer; hoger is beter, -1 = afkeuren.
+function rate(s,tn,an,al,yr){
+ const main=bare(s.a.split(/ ft\.| feat\.| & | x |,/i)[0]),nt=bare(s.t),t=bare(tn),own=norm(s.t+' '+s.a);
+ const bad=x=>{const m=x.replace(OKV,' ').match(new RegExp(BAD.source,'ig'));return!!m&&m.some(w=>!own.includes(norm(w)))};
+ if(!(' '+bare(an)+' ').includes(' '+main+' ')||!t.startsWith(nt)||bad(tn)||bad(al)||/karaoke|tribute|cover/i.test(an))return -1;
+ const off=yr?Math.abs(yr-s.y):9;
+ if(s.y>=1990&&yr&&off>4)return -1;
+ return 100-Math.min(off,40)+(t===nt?30:0)+(/greatest|best of|hits|collection|essential|now that/i.test(al)?0:5);
+}
+const best=(list,f)=>list.map(x=>[f(x),x]).filter(x=>x[0]>=0).sort((a,b)=>b[0]-a[0]).map(x=>x[1])[0];
+const S=`1961|Twee reebruine ogen|De Selvera's|nl
+1962|Brandend zand|Anneke Grönloh|nl
+1962|Paradiso|Anneke Grönloh|nl
+1963|Ritme van de regen|Rob de Nijs|nl
+1963|Spiegelbeeld|Willeke Alberti|nl
+1964|De winter was lang|Willeke Alberti|nl
+1965|Meisje van 16|Boudewijn de Groot|nl
+1966|Welterusten meneer de president|Boudewijn de Groot|nl
+1966|Sammy|Ramses Shaffy|nl
+1966|Verdronken vlinder|Boudewijn de Groot|nl
+1967|Het land van Maas en Waal|Boudewijn de Groot|nl
+1967|Ben ik te min|Armand|nl
+1969|De troubadour|Lenny Kuhr|nl
+1969|Mighty Joe|Shocking Blue|nl
+1970|Never Marry a Railroad Man|Shocking Blue|nl
+1970|Huilen is voor jou te laat|Corry & De Rekels|nl
+1971|How Do You Do|Mouth & MacNeal|nl
+1971|One Way Wind|The Cats|nl
+1971|Zing, vecht, huil, bid, lach, werk en bewonder|Ramses Shaffy|nl
+1972|We zullen doorgaan|Ramses Shaffy|nl
+1972|Sylvia|Focus|nl
+1973|Jimmy|Boudewijn de Groot|nl
+1973|'t Is weer voorbij die mooie zomer|Gerard Cox|nl
+1973|Jan Klaassen de trompetter|Rob de Nijs|nl
+1973|Zet een kaars voor je raam|Rob de Nijs|nl
+1973|Dag zuster Ursula|Rob de Nijs|nl
+1974|Een roosje, m'n roosje|Conny Vandenbos|nl
+1974|Be My Day|The Cats|nl
+1975|Telkens weer|Willeke Alberti|nl
+1976|Eenzame kerst|André Hazes|nl
+1976|Mon amour|BZN|nl
+1977|De vlieger|André Hazes|nl
+1977|Oerend hard|Normaal|nl
+1977|Het werd zomer|Rob de Nijs|nl
+1978|Laat me|Ramses Shaffy|nl
+1978|Big City|Tol Hansse|nl
+1978|Saturday Night|Herman Brood|nl
+1978|You're the Greatest Lover|Luv'|nl
+1978|Trojan Horse|Luv'|nl
+1979|Opzij|Herman van Veen|nl
+1979|Weekend|Earth & Fire|nl
+1980|Amsterdam|Maggie MacNeal|nl
+1980|Ik weet niet hoe|Benny Neyman|nl
+1980|You and Me|Spargo|nl
+1982|Bloedend hart|De Dijk|nl
+1982|Vriendschap|Het Goede Doel|nl
+1982|Smoorverliefd|Doe Maar|nl
+1982|Doris Day|Doe Maar|nl
+1983|1 nacht alleen|Doe Maar|nl
+1983|Annabel|Hans de Booij|nl
+1983|Geef mij je angst|André Hazes|nl
+1983|Suzanne|VOF De Kunst|nl
+1983|Een beetje van dit|Vulcano|nl
+1983|Stiekem gedanst|Toontje Lager|nl
+1983|Linda|Frank Boeijen Groep|nl
+1984|Zwart wit|Frank Boeijen Groep|nl
+1984|Over de muur|Klein Orkest|nl
+1984|When the Lady Smiles|Golden Earring|nl
+1984|Ik hou van jou|Maribelle|nl
+1985|Waarom fluister ik je naam nog|Benny Neyman|nl
+1985|History|Mai Tai|nl
+1985|Ticket to the Tropics|Gerard Joling|nl
+1986|Holiday Rap|MC Miker G & DJ Sven|nl
+1987|Mag het licht uit|De Dijk|nl
+1987|Dansen op de vulkaan|De Dijk|nl
+1987|In the Dutch Mountains|Nits|nl
+1988|Wij houden van Oranje|André Hazes|nl
+1988|Winter in America|René Froger|nl
+1989|Alles kan een mens gelukkig maken|René Froger|nl
+1989|No More Boleros|Gerard Joling|nl
+1990|Iedereen is van de wereld|The Scene|nl
+1990|Zeg me dat het niet zo is|Frank Boeijen|nl
+1990|Met hart en ziel|Tröckener Kecks|nl
+1990|Daar gaat ze|Clouseau|nl
+1991|Kon ik maar even bij je zijn|Gordon|nl
+1991|Going to the Run|Golden Earring|nl
+1991|You|Ten Sharp|nl
+1992|Twilight Zone|2 Unlimited|nl
+1993|Tribal Dance|2 Unlimited|nl
+1993|Vrede|Ruth Jacott|nl
+1995|Rainbow in the Sky|DJ Paul Elstak|nl
+1995|Life Is Like a Dance|DJ Paul Elstak|nl
+1995|Wonderfull Days|Charly Lownoise & Mental Theo|nl
+1995|Spraakwater|Extince|nl
+1995|Ademnood|Linda, Roos & Jessica|nl
+1995|Passie|Clouseau|nl
+1996|Touch Me There|Total Touch|nl
+1996|Voltooid verleden tijd|Is Ook Schitterend|nl
+1996|De waarheid|Marco Borsato|nl
+1996|Per spoor (Kedeng kedeng)|Guus Meeuwis & Vagant|nl
+1997|Het dondert en het bliksemt|Guus Meeuwis & Vagant|nl
+1997|In nije dei|De Kast|nl
+1997|Op fietse|Skik|nl
+1997|Margherita|Marco Borsato|nl
+1997|R U Kiddin' Me|Anouk|nl
+1998|Hart van mijn gevoel|De Kast|nl
+1998|Afscheid|Volumia!|nl
+1998|Hou me vast|Volumia!|nl
+1998|Hemel en aarde|Edsilia Rombley|nl
+1998|We Like to Party! (The Vengabus)|Vengaboys|nl
+1999|Schudden|Def Rhymz|nl
+2000|Onderweg|Abel|nl
+2000|Wêr bisto|Twarres|nl
+2000|I Would Stay|Krezip|nl
+2000|Origineel Amsterdams|Osdorp Posse|nl
+2000|Zij maakt het verschil|De Poema's|nl
+2000|Que Si, Que No|Jody Bernal|nl
+2003|Heb je even voor mij|Frans Bauer|nl
+2003|Rain Down on Me|Kane|nl
+2003|Omarm|BLØF|nl
+2003|Ik wou dat ik jou was|Veldhuis & Kemper|nl
+2004|Girl|Anouk|nl
+2004|Stand My Ground|Within Temptation|nl
+2004|Holiday in Spain|BLØF|nl
+2005|Het land van...|Lange Frans & Baas B|nl
+2005|Laura|Jan Smit|nl
+2005|Vrienden voor het leven|Jan Smit|nl
+2005|Love You More|Racoon|nl
+2005|Lost|Anouk|nl
+2006|Als de morgen is gekomen|Jan Smit|nl
+2006|Steeds weer|Nick & Simon|nl
+2006|Rood|Marco Borsato|nl
+2006|Baby Get Higher|VanVelzen|nl
+2006|Put Your Hands Up for Detroit|Fedde Le Grand|nl
+2007|Rosanne|Nick & Simon|nl
+2007|Cupido|Jan Smit|nl
+2007|Op weg naar geluk|Jan Smit|nl
+2007|Jij bent zo|Jeroen van der Boom|nl
+2007|Maak me gek|Gerard Joling|nl
+2008|Eén wereld|Jeroen van der Boom|nl
+2008|Father and Friend|Alain Clark|nl
+2008|Jij denkt maar dat je alles mag van mij|Frans Duijts|nl
+2008|So Incredible|Ilse DeLange|nl
+2009|Back It Up|Caro Emerald|nl
+2009|A Night Like This|Caro Emerald|nl
+2010|Sterrenstof|De Jeugd van Tegenwoordig|nl
+2010|Take Over Control|Afrojack|nl
+2011|Oceaan|Racoon|nl
+2011|Afscheid|Glennis Grace|nl
+2012|Beauty & de brains|Nielson|nl
+2013|Hoe|Nielson & Miss Montreal|nl
+2013|Slapeloze nachten|The Opposites|nl
+2013|This Is What It Feels Like|Armin van Buuren|nl
+2014|Sexy als ik dans|Nielson|nl
+2014|Zandloper|Typhoon|nl
+2014|Streets|Kensington|nl
+2014|In Your Arms|Chef'Special|nl
+2015|Leef|André Hazes Jr.|nl
+2015|Parijs|Kenny B|nl
+2016|Sorry|Kensington|nl
+2017|Energie|Ronnie Flex & Frenna|nl
+2017|Kind van de duivel|Jebroer|nl
+2018|IJskoud|Nielson|nl
+2018|Verleden tijd|Frenna & Lil' Kleine|nl
+2019|Roller Coaster|Danny Vera|nl
+2019|Als het avond is|Suzan & Freek|nl
+2019|Blauwe dag|Suzan & Freek|nl
+2019|Reünie|Snelle|nl
+2020|Smoorverliefd|Snelle|nl
+2020|17 miljoen mensen|Davina Michelle & Snelle|nl
+2020|Door de wind|Miss Montreal|nl
+2020|Dromen in kleur|Suzan & Freek|nl
+2020|Soldier On|DI-RECT|nl
+2020|Más Más Más|Rolf Sanchez|nl
+2020|Groter dan ik|Froukje|nl
+2021|Dat heb jij gedaan|MEAU|nl
+2021|Het is al laat toch|Racoon|nl
+2021|Ik ga zwemmen|Mart Hoogkamer|nl
+2021|Vluchtstrook|Kris Kross Amsterdam|nl
+2021|Hyperventilatie|Antoon|nl
+2021|Amsterdam|Flemming|nl
+2022|Automatisch|Flemming|nl
+2022|Engelbewaarder|Marco Schuitmaker|nl
+2022|Ladada (Mon dernier mot)|Claude|nl
+2022|De diepte|S10|nl
+2022|Noodgeval|Goldband|nl
+2025|C'est la vie|Claude|nl`.split('\n').map(l=>{const[y,t,a]=l.split('|');return{y:+y,t,a}});
+const js=u=>new Promise((r,j)=>{const cb='c'+Math.random().toString(36).slice(2),s=document.createElement('script'),d=x=>{clearTimeout(t);delete window[cb];s.remove();x===undefined?j():r(x)},t=setTimeout(()=>d(),9000);window[cb]=d;s.onerror=()=>d();s.src=u+'&callback='+cb;document.head.append(s)});
+const w=n=>new Promise(r=>setTimeout(r,n)),q=s=>[s.a.split(/ ft\.| feat\.| & | x |,/i)[0].trim(),s.t.replace(/\(.*?\)/g,'').trim()];
+const R=[],M=[];let n=0;
+const isrc=x=>{const k=/^.{5}\d\d/.test(x.isrc||'')?+x.isrc.slice(5,7):NaN;return isNaN(k)?0:k>40?1900+k:2000+k};
+for(const s of S){const[m,t]=q(s);let r=null;try{const d=await js('https://api.deezer.com/search?output=jsonp&q='+encodeURIComponent(`artist:"${m}" track:"${t}"`));r=best((d.data||[]).filter(x=>x.preview),x=>rate(s,x.title||'',x.artist?.name||'',x.album?.title||'',isrc(x)))}catch(e){}
+if(!r)M.push(s);o.textContent='deezer '+(++n);await w(130)}
+n=0;for(const s of M){const[m,t]=q(s);let c='E',L=[];for(let k=0;k<3&&c==='E';k++){try{const d=await js('https://itunes.apple.com/search?entity=song&limit=50&country=NL&term='+encodeURIComponent(t+' '+m));L=(d.results||[]).filter(x=>x.previewUrl);c=best(L,x=>rate(s,x.trackName||'',x.artistName||'',x.collectionName||'',+(x.releaseDate||'').slice(0,4)))?'ok':'X'}catch(e){await w(6000)}}
+if(c!=='ok')R.push(c+' | '+s.y+' | '+s.t+' | '+s.a+' | '+L.slice(0,2).map(x=>x.trackName+'/'+x.artistName+'/'+(x.releaseDate||'').slice(0,4)).join('; '));o.textContent='itunes '+(++n)+'/'+M.length;await w(3100)}
+o.textContent='KLAAR '+S.length+' via itunes '+M.length+'\n'+R.join('\n')})()</script>
