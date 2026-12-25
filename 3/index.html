@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hitlijn 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#24102a;--bg2:#331a3b;--ink:#fbeff4;--mute:#c9b1c4;--hot:#ff5470;--mint:#6fe3c1;--line:#4a2c52}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2{font-weight:800;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:14px;padding:0 18px;cursor:pointer;font-weight:700}
+.cur{background:var(--hot);color:#fff;border-color:var(--hot)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.btn{background:var(--hot);color:#fff}.ghost{background:var(--bg2);color:var(--ink);border:1px solid var(--line)}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+.mute{color:var(--mute);font-size:14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+header h1{font-size:34px;letter-spacing:-.02em}header h1 span{color:var(--hot)}
+.score{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+.chip{flex:none;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px}
+.chip.on{background:var(--mint);color:#15201c;border-color:var(--mint);font-weight:700}
+.disc{width:min(62vw,240px);aspect-ratio:1;margin:8px auto 18px;display:block}
+.spin{animation:sp 3s linear infinite;transform-origin:50% 50%}@keyframes sp{to{transform:rotate(360deg)}}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+.tl{display:flex;flex-direction:column;gap:0}
+.yc{display:flex;align-items:center;gap:12px;border-radius:14px;padding:10px 14px;color:#1a0f1c}
+.yc b{font-size:24px;font-weight:800;width:62px;flex:none}.yc small{display:block;font-size:13px;line-height:1.3;opacity:.8}
+.yc div{font-size:14px;line-height:1.3;font-weight:500}
+.slot{min-height:44px;margin:4px 0;border:2px dashed var(--line);background:transparent;color:var(--mute);font-weight:500;font-size:14px;width:100%}
+.slot.sel{border-style:solid;border-color:var(--hot);background:rgba(255,84,112,.15);color:var(--ink);font-weight:700}
+.big{font-size:clamp(56px,18vw,88px);font-weight:800;line-height:1;color:var(--hot)}
+.ok{color:var(--mint)}
+.coin{display:inline-block;width:1.05em;height:1.05em;border-radius:50%;vertical-align:-.16em;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffd23f 45%,#d99a06);box-shadow:inset 0 0 0 2px #b97f00,inset 0 0 0 3.5px #ffe27a}
+.slot.mine{border-style:solid;border-color:var(--mint);color:var(--ink);opacity:1}.slot.st{border-style:solid;border-color:#ffd23f;color:var(--ink);opacity:1}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}.conf i{position:absolute;top:-20px;width:9px;height:15px;border-radius:2px;animation:val 3.4s linear infinite}@keyframes val{to{transform:translateY(105vh) rotate(720deg)}}
+.yc img{width:52px;height:52px;border-radius:8px;object-fit:cover;flex:none;margin-left:auto}
+.hoes{display:block;width:min(64vw,260px);aspect-ratio:1;object-fit:cover;border-radius:14px;margin:0 auto 14px;box-shadow:0 10px 30px rgba(26,15,28,.35)}
+.field{display:flex;gap:8px;margin-bottom:8px}.field input{flex:1;font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 12px;min-height:48px}
+.step{display:flex;align-items:center;gap:10px}.step b{font-size:22px;width:2ch;text-align:center}.step button{width:48px;padding:0}
+label.tg{display:flex;align-items:center;gap:10px;min-height:44px}
+label.tg input{width:22px;height:22px;accent-color:var(--hot)}
+ol{padding-left:20px;margin:8px 0 0}li{margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap" id="app"><header><h1>Hit<span>lijn</span> 3</h1></header><p class="mute">Laden…</p></main>
+<script>
+{
+const NEW=`2000|One More Time|Daft Punk
+2000|Bye Bye Bye|*NSYNC
+2000|Independent Women, Pt. 1|Destiny's Child
+2000|It Wasn't Me|Shaggy
+2000|Californication|Red Hot Chili Peppers
+2000|Last Resort|Papa Roach
+2000|Spinning Around|Kylie Minogue
+2000|Ms. Jackson|OutKast
+2000|Thank You|Dido
+2000|Who Let the Dogs Out|Baha Men
+2000|Teenage Dirtbag|Wheatus
+2000|The Bad Touch|Bloodhound Gang
+2001|Family Affair|Mary J. Blige
+2001|Survivor|Destiny's Child
+2001|I'm a Slave 4 U|Britney Spears
+2001|Harder, Better, Faster, Stronger|Daft Punk
+2001|Fallin'|Alicia Keys
+2001|How You Remind Me|Nickelback
+2001|Last Nite|The Strokes
+2001|Eternity|Robbie Williams
+2001|Starlight|The Supermen Lovers
+2001|Me gustas tu|Manu Chao
+2001|Chop Suey!|System of a Down
+2002|In My Place|Coldplay
+2002|By the Way|Red Hot Chili Peppers
+2002|Cry Me a River|Justin Timberlake
+2002|Feel|Robbie Williams
+2002|Sk8er Boi|Avril Lavigne
+2002|Don't Know Why|Norah Jones
+2002|No One Knows|Queens of the Stone Age
+2002|Hurt|Johnny Cash
+2002|All the Things She Said|t.A.T.u.
+2002|Dirrty|Christina Aguilera ft. Redman
+2002|Work It|Missy Elliott
+2003|Bring Me to Life|Evanescence
+2003|Rock Your Body|Justin Timberlake
+2003|Numb|Linkin Park
+2003|Hit That|The Offspring
+2003|White Flag|Dido
+2003|Shut Up|The Black Eyed Peas
+2003|Move Your Feet|Junior Senior
+2003|This Love|Maroon 5
+2003|Behind Blue Eyes|Limp Bizkit
+2003|Afscheid nemen bestaat niet|Marco Borsato|nl
+2004|Take Me Out|Franz Ferdinand
+2004|American Idiot|Green Day
+2004|Somebody Told Me|The Killers
+2004|She Will Be Loved|Maroon 5
+2004|Drop It Like It's Hot|Snoop Dogg ft. Pharrell Williams
+2004|Everytime|Britney Spears
+2004|Lose My Breath|Destiny's Child
+2004|If I Ain't Got You|Alicia Keys
+2004|Somewhere Only We Know|Keane
+2004|Call on Me|Eric Prydz
+2004|Dry Your Eyes|The Streets
+2004|Left Outside Alone|Anastacia
+2004|Let Me Love You|Mario
+2005|1 Thing|Amerie
+2005|Fix You|Coldplay
+2005|Speed of Sound|Coldplay
+2005|Don't Cha|The Pussycat Dolls
+2005|Because of You|Kelly Clarkson
+2005|We Belong Together|Mariah Carey
+2005|Pon de Replay|Rihanna
+2005|Bad Day|Daniel Powter
+2005|I Bet You Look Good on the Dancefloor|Arctic Monkeys
+2005|Sugar, We're Goin Down|Fall Out Boy
+2005|Candy Shop|50 Cent
+2005|Best of You|Foo Fighters
+2005|Axel F|Crazy Frog
+2006|SexyBack|Justin Timberlake
+2006|Back to Black|Amy Winehouse
+2006|You Know I'm No Good|Amy Winehouse
+2006|Supermassive Black Hole|Muse
+2006|Welcome to the Black Parade|My Chemical Romance
+2006|I Don't Feel Like Dancin'|Scissor Sisters
+2006|Put Your Records On|Corinne Bailey Rae
+2006|Dani California|Red Hot Chili Peppers
+2006|World, Hold On|Bob Sinclar
+2006|Smile|Lily Allen
+2006|When You Were Young|The Killers
+2006|How to Save a Life|The Fray
+2006|Maneater|Nelly Furtado
+2006|Say It Right|Nelly Furtado
+2006|Promiscuous|Nelly Furtado
+2007|Grace Kelly|Mika
+2007|Relax, Take It Easy|Mika
+2007|Don't Stop the Music|Rihanna
+2007|Stronger|Kanye West
+2007|No One|Alicia Keys
+2007|Bleeding Love|Leona Lewis
+2007|1973|James Blunt
+2007|Fluorescent Adolescent|Arctic Monkeys
+2007|Girlfriend|Avril Lavigne
+2007|Hey There Delilah|Plain White T's
+2007|What Goes Around... Comes Around|Justin Timberlake
+2007|Shut Up and Drive|Rihanna
+2008|Just Dance|Lady Gaga
+2008|Sex on Fire|Kings of Leon
+2008|Use Somebody|Kings of Leon
+2008|Hot n Cold|Katy Perry
+2008|I'm Yours|Jason Mraz
+2008|Chasing Pavements|Adele
+2008|If I Were a Boy|Beyoncé
+2008|Electric Feel|MGMT
+2008|Paper Planes|M.I.A.
+2008|American Boy|Estelle ft. Kanye West
+2008|Dochters|Marco Borsato|nl
+2008|Dog Days Are Over|Florence + The Machine
+2009|You've Got the Love|Florence + The Machine
+2009|Paparazzi|Lady Gaga
+2009|Sweet Disposition|The Temper Trap
+2009|Empire State of Mind|Jay-Z ft. Alicia Keys
+2009|When Love Takes Over|David Guetta ft. Kelly Rowland
+2009|Sexy Bitch|David Guetta ft. Akon
+2009|Fireflies|Owl City
+2009|Boom Boom Pow|The Black Eyed Peas
+2009|You Belong with Me|Taylor Swift
+2009|I'm Not Alone|Calvin Harris
+2009|Little Lion Man|Mumford & Sons
+2009|Stereo Love|Edward Maya
+2009|Russian Roulette|Rihanna
+2010|Just the Way You Are|Bruno Mars
+2010|Grenade|Bruno Mars
+2010|California Gurls|Katy Perry ft. Snoop Dogg
+2010|Teenage Dream|Katy Perry
+2010|Love the Way You Lie|Eminem ft. Rihanna
+2010|Telephone|Lady Gaga ft. Beyoncé
+2010|Alejandro|Lady Gaga
+2010|Barbra Streisand|Duck Sauce
+2010|We No Speak Americano|Yolanda Be Cool & DCUP
+2010|Pumped Up Kicks|Foster the People
+2010|Pursuit of Happiness|Kid Cudi
+2010|Hello|Martin Solveig & Dragonette
+2010|What's My Name?|Rihanna ft. Drake
+2011|Set Fire to the Rain|Adele
+2011|Born This Way|Lady Gaga
+2011|The Edge of Glory|Lady Gaga
+2011|Video Games|Lana Del Rey
+2011|Midnight City|M83
+2011|Give Me Everything|Pitbull ft. Ne-Yo
+2011|On the Floor|Jennifer Lopez ft. Pitbull
+2011|The A Team|Ed Sheeran
+2011|Last Friday Night (T.G.I.F.)|Katy Perry
+2011|Ai se eu te pego|Michel Teló
+2011|Lonely Boy|The Black Keys
+2011|Little Talks|Of Monsters and Men
+2011|Feel So Close|Calvin Harris
+2011|Without You|David Guetta ft. Usher
+2011|I Follow Rivers|Lykke Li
+2012|Ho Hey|The Lumineers
+2012|Locked Out of Heaven|Bruno Mars
+2012|We Are Never Ever Getting Back Together|Taylor Swift
+2012|I Knew You Were Trouble|Taylor Swift
+2012|Thrift Shop|Macklemore & Ryan Lewis
+2012|Radioactive|Imagine Dragons
+2012|Scream & Shout|will.i.am ft. Britney Spears
+2012|Don't You Worry Child|Swedish House Mafia ft. John Martin
+2012|Summertime Sadness|Lana Del Rey
+2012|I Cry|Flo Rida
+2012|One More Night|Maroon 5
+2013|Blurred Lines|Robin Thicke ft. T.I. & Pharrell Williams
+2013|Hey Brother|Avicii
+2013|Do I Wanna Know?|Arctic Monkeys
+2013|Why'd You Only Call Me When You're High?|Arctic Monkeys
+2013|Demons|Imagine Dragons
+2013|Dark Horse|Katy Perry ft. Juicy J
+2013|Drunk in Love|Beyoncé ft. Jay-Z
+2013|Story of My Life|One Direction
+2013|Hold On, We're Going Home|Drake
+2013|All of Me|John Legend
+2013|Take Me to Church|Hozier
+2014|Stay with Me|Sam Smith
+2014|I'm Not the Only One|Sam Smith
+2014|Blank Space|Taylor Swift
+2014|A Sky Full of Stars|Coldplay
+2014|Sing|Ed Sheeran
+2014|Rather Be|Clean Bandit ft. Jess Glynne
+2014|Waves|Mr. Probz|nl
+2014|Budapest|George Ezra
+2014|Problem|Ariana Grande ft. Iggy Azalea
+2014|Riptide|Vance Joy
+2014|Break Free|Ariana Grande ft. Zedd
+2015|Love Yourself|Justin Bieber
+2015|What Do You Mean?|Justin Bieber
+2015|Hotline Bling|Drake
+2015|Stressed Out|Twenty One Pilots
+2015|Ride|Twenty One Pilots
+2015|Adventure of a Lifetime|Coldplay
+2015|Marvin Gaye|Charlie Puth ft. Meghan Trainor
+2015|Bad Blood|Taylor Swift
+2015|Photograph|Ed Sheeran
+2015|See You Again|Wiz Khalifa ft. Charlie Puth
+2015|Reality|Lost Frequencies ft. Janieck Devy
+2016|Can't Stop the Feeling!|Justin Timberlake
+2016|24K Magic|Bruno Mars
+2016|7 Years|Lukas Graham
+2016|Don't Let Me Down|The Chainsmokers ft. Daya
+2016|Let Me Love You|DJ Snake ft. Justin Bieber
+2016|Human|Rag'n'Bone Man
+2016|Hymn for the Weekend|Coldplay
+2016|Into You|Ariana Grande
+2016|This Is What You Came For|Calvin Harris ft. Rihanna
+2016|In the Name of Love|Martin Garrix & Bebe Rexha|nl
+2016|Rockabye|Clean Bandit ft. Sean Paul & Anne-Marie
+2016|Say You Won't Let Go|James Arthur
+2017|HUMBLE.|Kendrick Lamar
+2017|That's What I Like|Bruno Mars
+2017|New Rules|Dua Lipa
+2017|Castle on the Hill|Ed Sheeran
+2017|Believer|Imagine Dragons
+2017|Thunder|Imagine Dragons
+2017|Attention|Charlie Puth
+2017|Look What You Made Me Do|Taylor Swift
+2017|Rockstar|Post Malone ft. 21 Savage
+2017|Too Good at Goodbyes|Sam Smith
+2017|Mi Gente|J Balvin & Willy William
+2017|Feel It Still|Portugal. The Man
+2017|Truth Hurts|Lizzo
+2018|In My Feelings|Drake
+2018|Thank U, Next|Ariana Grande
+2018|No Tears Left to Cry|Ariana Grande
+2018|One Kiss|Calvin Harris & Dua Lipa
+2018|Sweet but Psycho|Ava Max
+2018|Shotgun|George Ezra
+2018|Someone You Loved|Lewis Capaldi
+2018|Sicko Mode|Travis Scott
+2018|Duurt te lang|Davina Michelle|nl
+2018|Nothing Breaks Like a Heart|Mark Ronson ft. Miley Cyrus
+2019|Old Town Road|Lil Nas X ft. Billy Ray Cyrus
+2019|Don't Start Now|Dua Lipa
+2019|Watermelon Sugar|Harry Styles
+2019|Adore You|Harry Styles
+2019|Memories|Maroon 5
+2019|Circles|Post Malone
+2019|7 Rings|Ariana Grande
+2019|Before You Go|Lewis Capaldi
+2019|Ride It|Regard
+2019|I Don't Care|Ed Sheeran & Justin Bieber
+2019|Everything I Wanted|Billie Eilish
+2020|Physical|Dua Lipa
+2020|Rain on Me|Lady Gaga & Ariana Grande
+2020|Savage Love|Jawsh 685 & Jason Derulo
+2020|Cardigan|Taylor Swift
+2020|Therefore I Am|Billie Eilish
+2020|Head & Heart|Joel Corry ft. MNEK
+2020|Save Your Tears|The Weeknd
+2020|Kings & Queens|Ava Max
+2021|Montero (Call Me by Your Name)|Lil Nas X
+2021|Industry Baby|Lil Nas X & Jack Harlow
+2021|Easy on Me|Adele
+2021|Shivers|Ed Sheeran
+2021|Zitti e buoni|Måneskin
+2021|Peaches|Justin Bieber ft. Daniel Caesar & Giveon
+2021|Leave the Door Open|Bruno Mars, Anderson .Paak & Silk Sonic
+2021|Cold Heart (Pnau Remix)|Elton John & Dua Lipa
+2021|Happier Than Ever|Billie Eilish
+2021|Blijven slapen|Snelle & Maan|nl
+2022|About Damn Time|Lizzo
+2022|Break My Soul|Beyoncé
+2022|I'm Good (Blue)|David Guetta & Bebe Rexha
+2022|Late Night Talking|Harry Styles
+2022|Bejeweled|Taylor Swift
+2022|Afraid to Feel|LF SYSTEM
+2022|Kill Bill|SZA
+2022|Creepin'|Metro Boomin, The Weeknd & 21 Savage
+2022|Stick Season|Noah Kahan
+2023|Dance the Night|Dua Lipa
+2023|What Was I Made For?|Billie Eilish
+2023|Paint the Town Red|Doja Cat
+2023|Padam Padam|Kylie Minogue
+2024|Too Sweet|Hozier
+2024|Texas Hold 'Em|Beyoncé
+2024|Not Like Us|Kendrick Lamar
+2024|Good Luck, Babe!|Chappell Roan
+2024|Fortnight|Taylor Swift ft. Post Malone
+2024|Taste|Sabrina Carpenter
+2024|I Had Some Help|Post Malone ft. Morgan Wallen
+2025|Ordinary|Alex Warren
+2025|Azizam|Ed Sheeran
+2025|Manchild|Sabrina Carpenter
+2025|The Fate of Ophelia|Taylor Swift
+2000|Oops!... I Did It Again|Britney Spears
+2000|It's My Life|Bon Jovi
+2000|Beautiful Day|U2
+2000|Music|Madonna
+2000|Stan|Eminem
+2000|The Real Slim Shady|Eminem
+2000|Yellow|Coldplay
+2000|Rock DJ|Robbie Williams
+2000|Lady (Hear Me Tonight)|Modjo
+2000|Hey Baby|DJ Ötzi
+2001|Can't Get You Out of My Head|Kylie Minogue
+2001|Clint Eastwood|Gorillaz
+2001|Lady Marmalade|Christina Aguilera, Lil' Kim, Mýa & Pink
+2001|Hero|Enrique Iglesias
+2001|In the End|Linkin Park
+2001|Whenever, Wherever|Shakira
+2002|Lose Yourself|Eminem
+2002|Without Me|Eminem
+2002|Bloed, zweet en tranen|André Hazes|nl
+2002|Complicated|Avril Lavigne
+2002|Dilemma|Nelly ft. Kelly Rowland
+2002|Hot in Herre|Nelly
+2002|The Ketchup Song (Aserejé)|Las Ketchup
+2002|A Thousand Miles|Vanessa Carlton
+2003|Crazy in Love|Beyoncé
+2003|Hey Ya!|OutKast
+2003|Seven Nation Army|The White Stripes
+2003|In da Club|50 Cent
+2003|Where Is the Love?|The Black Eyed Peas
+2003|Mr. Brightside|The Killers
+2003|Clocks|Coldplay
+2004|Toxic|Britney Spears
+2004|Since U Been Gone|Kelly Clarkson
+2004|Yeah!|Usher
+2004|Dragostea din tei|O-Zone
+2004|Vertigo|U2
+2004|Boulevard of Broken Dreams|Green Day
+2005|Watskeburt?!|De Jeugd van Tegenwoordig|nl
+2005|Gold Digger|Kanye West ft. Jamie Foxx
+2005|Feel Good Inc.|Gorillaz
+2005|You're Beautiful|James Blunt
+2005|Hung Up|Madonna
+2005|Hollaback Girl|Gwen Stefani
+2006|Hips Don't Lie|Shakira
+2006|Rehab|Amy Winehouse
+2006|Crazy|Gnarls Barkley
+2006|Irreplaceable|Beyoncé
+2006|Chasing Cars|Snow Patrol
+2007|Umbrella|Rihanna
+2007|Valerie|Mark Ronson ft. Amy Winehouse
+2007|Apologize|Timbaland ft. OneRepublic
+2007|Ruby|Kaiser Chiefs
+2008|Poker Face|Lady Gaga
+2008|Viva la Vida|Coldplay
+2008|Single Ladies (Put a Ring on It)|Beyoncé
+2008|Halo|Beyoncé
+2008|Viva Hollandia|Wolter Kroes|nl
+2008|Love Story|Taylor Swift
+2008|I Kissed a Girl|Katy Perry
+2008|Mercy|Duffy
+2009|I Gotta Feeling|The Black Eyed Peas
+2009|Bad Romance|Lady Gaga
+2009|Party in the U.S.A.|Miley Cyrus
+2009|Hey, Soul Sister|Train
+2009|Tik Tok|Kesha
+2009|Pak maar m'n hand|Nick & Simon|nl
+2010|Rolling in the Deep|Adele
+2010|Baby|Justin Bieber ft. Ludacris
+2010|Firework|Katy Perry
+2010|Waka Waka (This Time for Africa)|Shakira ft. Freshlyground
+2010|Dynamite|Taio Cruz
+2010|Only Girl (In the World)|Rihanna
+2010|Alors on danse|Stromae
+2011|Someone Like You|Adele
+2011|Somebody That I Used to Know|Gotye
+2011|Titanium|David Guetta ft. Sia
+2011|Party Rock Anthem|LMFAO
+2011|Moves Like Jagger|Maroon 5 ft. Christina Aguilera
+2011|We Found Love|Rihanna ft. Calvin Harris
+2011|Levels|Avicii
+2011|Call Me Maybe|Carly Rae Jepsen
+2011|Mag ik dan bij jou|Claudia de Breij|nl
+2011|Ik neem je mee|Gers Pardoel|nl
+2012|Gangnam Style|PSY
+2012|Payphone|Maroon 5 ft. Wiz Khalifa
+2012|Diamonds|Rihanna
+2012|Let Her Go|Passenger
+2012|Some Nights|fun.
+2013|Get Lucky|Daft Punk ft. Pharrell Williams
+2013|Happy|Pharrell Williams
+2013|Wake Me Up|Avicii
+2013|Royals|Lorde
+2013|Counting Stars|OneRepublic
+2013|Wrecking Ball|Miley Cyrus
+2013|Roar|Katy Perry
+2013|Papaoutai|Stromae
+2013|Animals|Martin Garrix|nl
+2013|Birds|Anouk|nl
+2014|Uptown Funk|Mark Ronson ft. Bruno Mars
+2014|Shake It Off|Taylor Swift
+2014|Thinking Out Loud|Ed Sheeran
+2014|All About That Bass|Meghan Trainor
+2014|Fancy|Iggy Azalea ft. Charli XCX
+2014|Prayer in C|Lilly Wood and the Prick & Robin Schulz
+2014|Calm After the Storm|The Common Linnets|nl
+2015|Hello|Adele
+2015|Lean On|Major Lazer & DJ Snake ft. MØ
+2015|Can't Feel My Face|The Weeknd
+2015|Sorry|Justin Bieber
+2015|Drank & Drugs|Lil Kleine & Ronnie Flex|nl
+2016|One Dance|Drake ft. Wizkid & Kyla
+2016|Closer|The Chainsmokers ft. Halsey
+2016|Cheap Thrills|Sia
+2017|Shape of You|Ed Sheeran
+2017|Perfect|Ed Sheeran
+2017|Despacito|Luis Fonsi ft. Daddy Yankee
+2017|Havana|Camila Cabello ft. Young Thug
+2017|Zoutelande|BLØF ft. Geike Arnaert|nl
+2018|God's Plan|Drake
+2018|Shallow|Lady Gaga & Bradley Cooper
+2019|Bad Guy|Billie Eilish
+2019|Dance Monkey|Tones and I
+2019|Blinding Lights|The Weeknd
+2019|Señorita|Shawn Mendes & Camila Cabello
+2019|Arcade|Duncan Laurence|nl
+2019|Hoe het danst|Marco Borsato, Armin van Buuren & Davina Michelle|nl
+2020|Heat Waves|Glass Animals
+2020|Levitating|Dua Lipa
+2021|Drivers License|Olivia Rodrigo
+2021|Good 4 U|Olivia Rodrigo
+2021|Stay|The Kid LAROI & Justin Bieber
+2021|Bad Habits|Ed Sheeran
+2022|As It Was|Harry Styles
+2022|Anti-Hero|Taylor Swift
+2022|Calm Down|Rema & Selena Gomez
+2022|Unholy|Sam Smith & Kim Petras
+2023|Flowers|Miley Cyrus
+2023|Houdini|Dua Lipa
+2023|Vampire|Olivia Rodrigo
+2023|Greedy|Tate McRae
+2023|Lose Control|Teddy Swims
+2024|Espresso|Sabrina Carpenter
+2024|Please Please Please|Sabrina Carpenter
+2024|Birds of a Feather|Billie Eilish
+2024|Die with a Smile|Lady Gaga & Bruno Mars
+2024|APT.|ROSÉ & Bruno Mars
+2024|Beautiful Things|Benson Boone
+2024|Europapa|Joost Klein|nl
+2025|Abracadabra|Lady Gaga
+2000|Onderweg|Abel|nl
+2000|Wêr bisto|Twarres|nl
+2000|I Would Stay|Krezip|nl
+2000|Zij maakt het verschil|De Poema's|nl
+2000|Que Si, Que No|Jody Bernal|nl
+2003|Heb je even voor mij|Frans Bauer|nl
+2003|Rain Down on Me|Kane|nl
+2003|Omarm|BLØF|nl
+2003|Ik wou dat ik jou was|Veldhuis & Kemper|nl
+2004|Girl|Anouk|nl
+2004|Stand My Ground|Within Temptation|nl
+2004|Holiday in Spain|BLØF|nl
+2005|Het land van...|Lange Frans & Baas B|nl
+2005|Laura|Jan Smit|nl
+2005|Vrienden voor het leven|Jan Smit|nl
+2005|Love You More|Racoon|nl
+2005|Lost|Anouk|nl
+2006|Als de morgen is gekomen|Jan Smit|nl
+2006|Steeds weer|Nick & Simon|nl
+2006|Rood|Marco Borsato|nl
+2006|Baby Get Higher|VanVelzen|nl
+2006|Put Your Hands Up for Detroit|Fedde Le Grand|nl
+2007|Rosanne|Nick & Simon|nl
+2007|Cupido|Jan Smit|nl
+2007|Op weg naar geluk|Jan Smit|nl
+2007|Jij bent zo|Jeroen van der Boom|nl
+2007|Maak me gek|Gerard Joling|nl
+2008|Eén wereld|Jeroen van der Boom|nl
+2008|Father and Friend|Alain Clark|nl
+2008|Jij denkt maar dat je alles mag van mij|Frans Duijts|nl
+2008|So Incredible|Ilse DeLange|nl
+2009|Back It Up|Caro Emerald|nl
+2009|A Night Like This|Caro Emerald|nl
+2010|Take Over Control|Afrojack|nl
+2011|Afscheid|Glennis Grace|nl
+2012|Beauty & de brains|Nielson|nl
+2013|Hoe|Nielson & Miss Montreal|nl
+2013|Slapeloze nachten|The Opposites|nl
+2013|This Is What It Feels Like|Armin van Buuren|nl
+2014|Sexy als ik dans|Nielson|nl
+2014|Zandloper|Typhoon|nl
+2014|Streets|Kensington|nl
+2014|In Your Arms|Chef'Special|nl
+2015|Leef|André Hazes Jr.|nl
+2015|Parijs|Kenny B|nl
+2016|Sorry|Kensington|nl
+2017|Energie|Ronnie Flex & Frenna|nl
+2017|Kind van de duivel|Jebroer|nl
+2018|IJskoud|Nielson|nl
+2018|Verleden tijd|Frenna & Lil' Kleine|nl
+2019|Roller Coaster|Danny Vera|nl
+2019|Als het avond is|Suzan & Freek|nl
+2019|Blauwe dag|Suzan & Freek|nl
+2019|Reünie|Snelle|nl
+2020|Smoorverliefd|Snelle|nl
+2020|Door de wind|Miss Montreal|nl
+2020|Dromen in kleur|Suzan & Freek|nl
+2020|Soldier On|DI-RECT|nl
+2020|Más Más Más|Rolf Sanchez|nl
+2020|Groter dan ik|Froukje|nl
+2021|Dat heb jij gedaan|MEAU|nl
+2021|Het is al laat toch|Racoon|nl
+2021|Ik ga zwemmen|Mart Hoogkamer|nl
+2021|Vluchtstrook|Kris Kross Amsterdam|nl
+2021|Hyperventilatie|Antoon|nl
+2021|Amsterdam|Flemming|nl
+2022|Automatisch|Flemming|nl
+2022|Engelbewaarder|Marco Schuitmaker|nl
+2022|Ladada (Mon dernier mot)|Claude|nl
+2022|De diepte|S10|nl
+2025|C'est la vie|Claude|nl`;
+const S=NEW.trim().split('\n').map(l=>{const[y,t,a,n]=l.split('|');return{y:+y,t,a,r:n||''}});
+const KEY='hitlijn-gh3',app=document.getElementById('app');
+const COIN='<span class="coin" role="img" aria-label="munt"></span>';
+const T={
+en:{who:'Who is playing?',player:'Player',addp:'+ Player',target:'Cards to win',from:'Oldest songs from',to:'Newest songs up to',now:'now',za:'South African & Afrikaans hits',nl:'Dutch hits',start:'Start game',how:'How to play',
+rules:n=>['Everyone starts with one card showing a year.','Your turn? Tap Play song and listen. The title stays hidden.','Pick where the song fits in your timeline. Right spot? You keep the card.','Everyone starts with 3 coins. Placed it right and named both title and artist? You earn a coin.','A coin lets you skip a song on your turn, or steal: if you think someone placed it wrong, pick another spot in their timeline. If you are right, the card is yours.',`First to ${n} cards wins.`],
+turn:n=>`${n}’s turn`,noclip:'No clips can be found right now. Check your internet connection.',retry:'Try again',placeBtn:'Place the song',loading:'Finding the song…',playclip:'▶ Play song',pause:'❚❚ Pause',cliphint:'Plays a 30-second clip. The title stays hidden.',skip:'Skip (−1 '+COIN+')',lock:'Lock it in',stealq:'Does anyone want to steal?',stealp:n=>`${n} chose the green spot. Think it’s wrong? Stealing costs 1 coin.`,stealb:n=>`${n} steals`,nosteal:'Nobody, reveal the year',nomore:'Reveal the year',stealw:n=>`${n}, where does it go?`,stealt:'Pick a different spot. This costs 1 coin.',cancel:'Don’t steal after all',stealok:'Steal here',stolen:n=>`Stolen! The card goes to ${n}`,bq:n=>`Did ${n} name both title and artist?`,yes:'Yes, +1 coin',no:'No',last:'Winning card',where:'Where does this song fit?',tap:n=>`Tap a spot in ${n}’s timeline.`,before:y=>`Before ${y}`,after:y=>`After ${y}`,between:(a,b)=>`Between ${a} and ${b}`,
+reveal:'Reveal the year',good:n=>`Correct! The card goes to ${n}`,bad:'Wrong spot, unlucky',got:'Coin earned',next:'Next player',
+wins:n=>`${n} wins!`,winsub:n=>`${n} cards in the right place.`,again:'Play again',newp:'New players',menu:'Menu',cards:'cards',resume:'Keep playing',quit:'Quit and restart',empty:'No songs match these settings.'},
+nl:{who:'Wie spelen er mee?',player:'Speler',addp:'+ Speler',target:'Kaarten om te winnen',from:'Oudste nummers vanaf',to:'Nieuwste nummers t/m',now:'nu',za:'Zuid-Afrikaanse & Afrikaanse hits',nl:'Nederlandse hits',start:'Start spel',how:'Zo werkt het',
+rules:n=>['Iedereen begint met één kaart met jaartal.','Ben je aan de beurt? Tik op Speel nummer en luister. De titel blijft verborgen.','Kies waar het nummer in jouw tijdlijn hoort. Goed geplaatst? Dan mag je de kaart houden.','Iedereen begint met 3 munten. Goed geplaatst én titel en artiest goed? Dan krijg je er een munt bij.','Met een munt sla je in je eigen beurt een nummer over, of je steelt: denk je dat een ander fout zit, kies dan een andere plek in die tijdlijn. Heb jij gelijk, dan is de kaart van jou.',`Wie het eerst ${n} kaarten heeft, wint.`],
+turn:n=>`${n} is aan de beurt`,noclip:'Er zijn nu geen fragmenten te vinden. Check je internetverbinding.',retry:'Opnieuw proberen',placeBtn:'Ik ga plaatsen',loading:'Nummer zoeken…',playclip:'▶ Speel nummer',pause:'❚❚ Pauze',cliphint:'Speelt een fragment van 30 seconden. De titel blijft verborgen.',skip:'Overslaan (−1 '+COIN+')',lock:'Zet vast',stealq:'Wil iemand stelen?',stealp:n=>`${n} koos de groene plek. Denk je dat die fout is? Stelen kost 1 munt.`,stealb:n=>`${n}: stelen`,nosteal:'Niemand, onthul het jaar',nomore:'Onthul het jaar',stealw:n=>`${n}, waar hoort het wel?`,stealt:'Kies een andere plek. Dit kost 1 munt.',cancel:'Toch niet stelen',stealok:'Steel op deze plek',stolen:n=>`Gestolen! De kaart is voor ${n}`,bq:n=>`Had ${n} titel én artiest goed?`,yes:'Ja, +1 munt',no:'Nee',last:'De winnende kaart',where:'Waar hoort dit nummer?',tap:n=>`Tik op een plek in de tijdlijn van ${n}.`,before:y=>`Vóór ${y}`,after:y=>`Na ${y}`,between:(a,b)=>`Tussen ${a} en ${b}`,
+reveal:'Onthul het jaar',good:n=>`Goed! De kaart is voor ${n}`,bad:'Helaas, verkeerde plek',got:'Munt gekregen',next:'Volgende speler',
+wins:n=>`${n} wint!`,winsub:n=>`${n} kaarten op de juiste plek.`,again:'Nog een potje',newp:'Nieuwe spelers',menu:'Menu',cards:'kaarten',resume:'Verder spelen',quit:'Stoppen en opnieuw',empty:'Geen nummers met deze instellingen.'}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const COLS=['#ffb4c2','#ffd29a','#fff09a','#c9f29b','#9ff0d6','#a8dcff','#c8b8ff','#f5b8ff'];
+const col=y=>COLS[Math.max(0,Math.min(7,Math.floor((y-1950)/10)))];
+const DEF={phase:'setup',names:['',''],target:10,nl:true,za:false,from:2000,to:2029,lang:'nl'};
+let st=null;
+try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!st||!st.phase)st={...DEF};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const L=()=>T[st.lang]||T.nl;
+const disc=()=>`<svg class="disc" viewBox="0 0 200 200" aria-hidden="true"><g class="spin"><circle cx="100" cy="100" r="96" fill="#120814"/>${[86,76,66,56].map(r=>`<circle cx="100" cy="100" r="${r}" fill="none" stroke="#2b1630" stroke-width="2"/>`).join('')}<path d="M100 8 A92 92 0 0 1 180 54" stroke="#ff5470" stroke-width="3" fill="none" opacity=".6"/><circle cx="100" cy="100" r="34" fill="#ff5470"/><circle cx="100" cy="100" r="34" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="6" stroke-dasharray="6 10"/><text x="100" y="107" text-anchor="middle" font-family="Rubik" font-weight="800" font-size="20" fill="#fff">?</text><circle cx="100" cy="100" r="4" fill="#120814"/></g></svg>`;
+const P=()=>st.players[st.turn];
+const sorted=p=>p.cards.map(i=>S[i]).sort((a,b)=>a.y-b.y);
+const yc=s=>`<div class="yc" style="background:${col(s.y)}"><b>${s.y}</b><div>${esc(s.t)}<small>${esc(s.a)}</small></div>${img(S.indexOf(s),'')}</div>`;
+const score=()=>`<div class="score">${st.players.map((p,i)=>`<span class="chip ${i===st.turn?'on':''}">${esc(p.name)} · ${p.cards.length}/${st.target} · ${p.tokens} ${COIN}</span>`).join('')}</div>`;
+const pool=()=>S.map((s,i)=>i).filter(i=>S[i].y>=st.from&&S[i].y<=(st.to||2029)&&(S[i].r!=='nl'||st.nl)&&(S[i].r!=='za'||st.za));
+const audio=new Audio();let pv={id:null,url:undefined},playing=false;
+audio.addEventListener('ended',()=>{playing=false;render()});
+function jsonp(url){return new Promise((res,rej)=>{const cb='cb'+Math.random().toString(36).slice(2),sc=document.createElement('script');const done=()=>{clearTimeout(to);delete window[cb];sc.remove()};const to=setTimeout(()=>{done();rej()},7000);window[cb]=d=>{done();res(d)};sc.onerror=()=>{done();rej()};sc.src=url+'&callback='+cb;document.head.appendChild(sc)})}
+const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+// Alleen de originele opname: geen live, akoestisch, remix, cover of heropname (ook niet als dat alleen in de albumtitel staat).
+const BAD=/\b(live|remix(es|ed)?|karaoke|covers?|instrumentals?|acoustic|akoestisch|unplugged|stripped|tribute|version|edit|mix|dub|demos?|sessions?|orchestral|symphonic|piano|reprise|rehearsal|outtakes?|a cappella|acapella|sped up|slowed|made famous|in the style of|re-?record(ed|ing)s?|lullab(y|ies))\b/i;
+const OKV=/radio (edit|mix|version)|(re-?)?master(ed)?( version)?|original (mix|version|radio edit)|(7|12)("|”|''| ?inch)? (version|edit|mix)|(single|album|mono|stereo|deluxe|expanded|explicit|international|bonus track|special|anniversary)( (version|edit|mix|edition))/ig;
+const bare=x=>norm(x.replace(/\(.*?\)|\[.*?\]/g,' ').replace(/ [-–] .*$/,'')).replace(/\b(the|and)\b/g,' ').replace(/\bpt\b/g,'part').replace(/\s+/g,' ').trim();
+// Vergelijkt een zoekresultaat met het nummer; hoger is beter, -1 = afkeuren.
+function rate(s,tn,an,al,yr){
+ const main=bare(s.a.split(/ ft\.| feat\.| & | x |,/i)[0]),nt=bare(s.t),t=bare(tn),own=norm(s.t+' '+s.a);
+ const bad=x=>{const m=x.replace(OKV,' ').match(new RegExp(BAD.source,'ig'));return!!m&&m.some(w=>!own.includes(norm(w)))};
+ if(!(' '+bare(an)+' ').includes(' '+main+' ')||!t.startsWith(nt)||bad(tn)||bad(al)||/karaoke|tribute|cover/i.test(an))return -1;
+ const off=yr?Math.abs(yr-s.y):9;
+ if(s.y>=1990&&yr&&off>4)return -1;
+ return 100-Math.min(off,40)+(t===nt?30:0)+(/greatest|best of|hits|collection|essential|now that/i.test(al)?0:5);
+}
+const best=(list,f)=>list.map(x=>[f(x),x]).filter(x=>x[0]>=0).sort((a,b)=>b[0]-a[0]).map(x=>x[1])[0];
+async function find(s){const main=s.a.split(/ ft\.| feat\.| & | x |,/i)[0].trim(),title=s.t.replace(/\(.*?\)/g,'').trim();
+ try{const d=await jsonp('https://itunes.apple.com/search?entity=song&limit=50&country=NL&term='+encodeURIComponent(title+' '+main));const r=best((d.results||[]).filter(x=>x.previewUrl),x=>rate(s,x.trackName||'',x.artistName||'',x.collectionName||'',+(x.releaseDate||'').slice(0,4)));if(r)return{u:r.previewUrl,art:(r.artworkUrl100||'').replace('100x100','600x600')}}catch(e){}
+ const isrc=x=>{const n=/^.{5}\d\d/.test(x.isrc||'')?+x.isrc.slice(5,7):NaN;return isNaN(n)?0:n>40?1900+n:2000+n};
+ try{const d=await jsonp('https://api.deezer.com/search?output=jsonp&q='+encodeURIComponent(`artist:"${main}" track:"${title}"`));const r=best((d.data||[]).filter(x=>x.preview),x=>rate(s,x.title||'',x.artist?.name||'',x.album?.title||'',isrc(x)));if(r)return{u:r.preview,art:r.album?.cover_big||''}}catch(e){}
+ return null}
+let miss=0;
+function setArt(id,a){if(a&&/^https:/.test(a)){(st.art=st.art||{})[id]=a;save()}}
+const img=(id,c)=>st.art&&st.art[id]?`<img class="${c}" src="${esc(st.art[id])}" alt="" onerror="this.remove()">`:'';
+async function startArt(){const g=st.players;for(const p of g)for(const id of p.cards.slice(0,1)){const f=await find(S[id]);if(st.players!==g)return;if(f){setArt(id,f.art);if(st.phase==='place')render()}}}
+function prep(){const id=st.cur;if(pv.id===id)return;stop();pv={id,url:undefined};find(S[id]).then(f=>{if(pv.id!==id)return;if(f){miss=0;pv.url=f.u;audio.src=f.u;setArt(id,f.art);render()}else if(++miss<8&&st.phase==='listen'){st.cur=take();save();render()}else{pv.url=null;render()}})}
+function stop(){try{audio.pause()}catch(e){}playing=false}
+const W={195:.4,196:.6,197:1,198:1,199:1,200:.7,201:.6,202:.4};
+function take(){if(!st.deck.length)st.deck=st.pool.slice();const dec=i=>Math.floor(S[i].y/10),ds=[...new Set(st.deck.map(dec))],tot=ds.reduce((a,d)=>a+(W[d]||1),0);let r=Math.random()*tot,d=ds[ds.length-1];for(const x of ds){r-=W[x]||1;if(r<0){d=x;break}}const c=st.deck.filter(i=>dec(i)===d),k=c[Math.floor(Math.random()*c.length)];st.deck.splice(st.deck.indexOf(k),1);return k}
+function draw(){st.cur=take();st.pick=null;st.steals=[];st.steal=null;st.spick=null;st.won=null;st.bonus=null}
+// Wie mag stelen: een ander, met een munt, die dat deze beurt nog niet deed, zolang er een plek vrij is.
+function canSteal(i){return i!==st.turn&&st.players[i].tokens>0&&!st.steals.some(x=>x.p===i)&&st.steals.length<P().cards.length}
+function check(){const c=sorted(P()),y=S[st.cur].y,fits=k=>(k===0||c[k-1].y<=y)&&(k===c.length||c[k].y>=y);
+ st.ok=fits(st.pick);const s=st.ok?null:st.steals.find(x=>fits(x.k));st.won=st.ok?st.turn:s?s.p:null;st.bonus=null;
+ if(st.won!=null)st.players[st.won].cards.push(st.cur);
+ st.phase=st.won!=null&&st.players[st.won].cards.length>=st.target?'win':'reveal'}
+function start(){
+ const names=st.names.map(n=>n.trim()).filter(Boolean);if(!names.length)return;
+ st.pool=pool();if(st.pool.length<names.length+5)return;st.deck=shuffle(st.pool.slice());
+ st.players=names.map(name=>({name,cards:[take()],tokens:3}));
+ st.art={};st.turn=0;st.phase='listen';draw();save();render();startArt();
+}
+function render(){
+ const t=L();
+ const h=`<header><h1>Hit<span>lijn</span> 3</h1><div class="row" style="flex:none;gap:6px">${st.phase==='setup'?['en','nl'].map(l=>`<button class="ghost ${st.lang===l?'cur':''}" data-a="lang" data-l="${l}" style="padding:0 12px">${l.toUpperCase()}</button>`).join(''):`<button class="ghost" data-a="menu">${t.menu}</button>`}</div></header>`;
+ let b='';
+ if(st.phase==='setup'){
+  const n=pool().length;
+  b=`${disc()}<div class="card"><h2 style="font-size:24px;margin-bottom:12px">${t.who}</h2>
+  ${st.names.map((v,i)=>`<div class="field"><input data-n="${i}" value="${esc(v)}" placeholder="${t.player} ${i+1}" maxlength="16" autocomplete="off">${st.names.length>1?`<button class="ghost" data-a="del" data-i="${i}" aria-label="✕">✕</button>`:''}</div>`).join('')}
+  ${st.names.length<8?`<button class="ghost" data-a="add" style="width:100%;margin-bottom:16px">${t.addp}</button>`:''}
+  <div class="step" style="margin-bottom:8px"><span style="flex:1">${t.target}</span><button class="ghost" data-a="tm">−</button><b>${st.target}</b><button class="ghost" data-a="tp">+</button></div>
+  <div class="step" style="margin-bottom:8px"><span style="flex:1">${t.from}</span><button class="ghost" data-a="fm">−</button><b style="width:4ch">${st.from}</b><button class="ghost" data-a="fp">+</button></div>
+  <div class="step" style="margin-bottom:8px"><span style="flex:1">${t.to}</span><button class="ghost" data-a="um">−</button><b style="width:4ch">${(st.to||2029)>=2029?t.now:st.to}</b><button class="ghost" data-a="up">+</button></div>
+  <label class="tg"><input type="checkbox" id="nl" ${st.nl?'checked':''}> ${t.nl}</label>
+  <p class="mute" style="margin:4px 0 0">${n} nummers${n<12?' · '+t.empty:''}</p>
+  <button class="btn" data-a="start" style="width:100%;margin-top:12px;font-size:18px">${t.start}</button></div>
+  <div class="card" style="margin-top:16px"><h2 style="font-size:20px">${t.how}</h2><ol class="mute" style="font-size:15px">${t.rules(st.target).map(r=>`<li>${r}</li>`).join('')}</ol></div>`;
+ } else if(st.phase==='listen'){
+  if(pv.id!==st.cur)prep();
+  if(pv.url===undefined)b=`${score()}<h2 style="font-size:32px">${esc(t.turn(P().name))}</h2>${disc()}<p class="mute" style="text-align:center">${t.loading}</p>`;
+  else if(pv.url)b=`${score()}<h2 style="font-size:32px">${esc(t.turn(P().name))}</h2>${disc()}
+  <button class="btn" data-a="pp" style="width:100%;min-height:64px;font-size:22px">${playing?t.pause:t.playclip}</button>
+  <p class="mute" style="font-size:13px;text-align:center">${t.cliphint}</p>
+  <div class="row" style="margin-top:14px"><button class="btn" data-a="place" style="background:var(--mint);color:#15201c">${t.placeBtn}</button>${P().tokens>0?`<button class="ghost" data-a="skip">${t.skip}</button>`:''}</div>`;
+  else b=`${score()}<h2 style="font-size:32px">${esc(t.turn(P().name))}</h2>${disc()}<p class="mute" style="text-align:center">${t.noclip}</p><button class="btn" data-a="retry" style="width:100%;font-size:18px">${t.retry}</button>`;
+ } else if(st.phase==='place'||st.phase==='steal'||st.phase==='stealpick'){
+  const c=sorted(P()),ph=st.phase,sel=ph==='stealpick'?st.spick:st.pick;
+  const slot=i=>{let lab=i===0?t.before(c[0].y):i===c.length?t.after(c[c.length-1].y):t.between(c[i-1].y,c[i].y),cls='',off=ph==='steal';
+   if(ph!=='place'){const s=st.steals.find(x=>x.k===i);if(i===st.pick){cls='mine';lab=esc(P().name)+': '+lab;off=true}else if(s){cls='st';lab=esc(st.players[s.p].name)+': '+lab;off=true}}
+   if(!off&&sel===i)cls='sel';
+   return`<button class="slot ${cls}" ${off?'disabled':`data-a="${ph==='place'?'pick':'spick'}" data-i="${i}"`}>${lab}</button>`};
+  const who=st.steal!=null?st.players[st.steal]:null;
+  const play=pv.id===st.cur&&pv.url?`<button class="ghost" data-a="pp" style="width:100%;margin-bottom:10px">${playing?t.pause:t.playclip}</button>`:'';
+  const others=ph==='steal'?st.players.map((p,i)=>i).filter(canSteal):[];
+  const foot=ph==='place'?`<button class="btn" data-a="lock" style="width:100%;font-size:18px;${sel==null?'opacity:.5':''}" ${sel==null?'disabled':''}>${st.players.some((p,i)=>canSteal(i))?t.lock:t.reveal}</button>`
+   :ph==='stealpick'?`<div class="row"><button class="btn" data-a="sok" style="${sel==null?'opacity:.5':''}" ${sel==null?'disabled':''}>${t.stealok}</button><button class="ghost" data-a="scancel">${t.cancel}</button></div>`
+   :`${others.length?`<div class="row" style="margin-bottom:10px">${others.map(i=>`<button class="ghost" data-a="steal" data-i="${i}" style="border-color:#ffd23f">${esc(t.stealb(st.players[i].name))} (−1 ${COIN})</button>`).join('')}</div>`:''}<button class="btn" data-a="check" style="width:100%;font-size:18px">${others.length&&!st.steals.length?t.nosteal:t.nomore}</button>`;
+  b=`${score()}<h2 style="font-size:28px;margin-bottom:6px">${ph==='place'?t.where:ph==='steal'?t.stealq:esc(t.stealw(who.name))}</h2><p class="mute" style="margin-top:0">${ph==='place'?esc(t.tap(P().name)):ph==='steal'?esc(t.stealp(P().name)):t.stealt}</p>${play}
+  <div class="tl">${c.map((s,i)=>slot(i)+yc(s)).join('')}${slot(c.length)}</div>
+  <div style="position:sticky;bottom:0;padding:12px 0;background:var(--bg)">${foot}</div>`;
+ } else if(st.phase==='reveal'){
+  const s=S[st.cur],w=st.won!=null?st.players[st.won]:null;
+  b=`${score()}<div class="card" style="text-align:center;background:${col(s.y)};color:#1a0f1c;border:0">${img(st.cur,'hoes')}
+  <div class="big" style="color:#1a0f1c">${s.y}</div><div style="font-size:22px;font-weight:700;margin-top:8px">${esc(s.t)}</div><div>${esc(s.a)}</div></div>
+  <h2 style="font-size:30px;margin:20px 0 6px;text-align:center" class="${w?'ok':''}">${!w?t.bad:st.ok?esc(t.good(w.name)):esc(t.stolen(w.name))}</h2>
+  ${st.ok&&st.bonus===null?`<p style="text-align:center;margin:14px 0 8px;font-weight:700">${esc(t.bq(P().name))}</p><div class="row"><button class="btn" data-a="bonus" style="background:var(--mint);color:#15201c">${t.yes}</button><button class="ghost" data-a="nobonus">${t.no}</button></div>`
+  :`${st.bonus?`<p style="text-align:center">${COIN} ${t.got}</p>`:''}<button class="btn" data-a="next" style="width:100%;margin-top:10px;font-size:18px">${t.next}</button>`}`;
+ } else if(st.phase==='win'){
+  const w=st.players[st.won],s=S[st.cur];
+  b=`<div class="conf" aria-hidden="true">${Array.from({length:45},(_,i)=>`<i style="left:${(i*37)%100}%;background:${COLS[i%8]};animation-delay:-${(i*0.29%3.4).toFixed(2)}s;animation-duration:${2.6+i%5*.4}s"></i>`).join('')}</div>
+  <h2 style="font-size:44px;text-align:center">${esc(t.wins(w.name))}</h2><p class="mute" style="text-align:center">${t.winsub(st.target)}</p>
+  <div class="card" style="text-align:center;background:${col(s.y)};color:#1a0f1c;border:0">${img(st.cur,'hoes')}<div style="font-size:14px">${t.last}</div><div style="font-size:44px;font-weight:800;line-height:1.1">${s.y}</div><div style="font-weight:700">${esc(s.t)}</div><div>${esc(s.a)}</div></div>
+  <div class="tl" style="gap:6px;margin:16px 0">${sorted(w).map(yc).join('')}</div><div class="row"><button class="btn" data-a="again">${t.again}</button><button class="ghost" data-a="new">${t.newp}</button></div>`;
+ } else if(st.phase==='menu'){
+  b=`<div class="card"><h2 style="font-size:24px;margin-bottom:12px">${t.menu}</h2>${st.players.map(p=>`<p style="margin:0 0 4px"><b>${esc(p.name)}</b> <span class="mute">${p.cards.length} ${t.cards} · ${p.tokens} ${COIN}</span></p>`).join('')}
+  <div class="row" style="margin-top:14px"><button class="btn" data-a="back">${t.resume}</button><button class="ghost" data-a="new">${t.quit}</button></div></div>`;
+ }
+ app.innerHTML=h+b;document.documentElement.lang=st.lang;
+}
+app.addEventListener('input',e=>{const i=e.target.dataset.n;if(i!=null){st.names[+i]=e.target.value;save()}});
+app.addEventListener('change',e=>{if(e.target.id==='nl'||e.target.id==='za'){st[e.target.id]=e.target.checked;save();render()}});
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.n!=null)start()});
+app.addEventListener('click',e=>{
+ const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,i=+el.dataset.i;
+ if(a==='lang')st.lang=el.dataset.l;
+ if(a==='add'){st.names.push('');render();app.querySelector(`[data-n="${st.names.length-1}"]`).focus();return}
+ if(a==='del')st.names.splice(i,1);
+ if(a==='tm')st.target=Math.max(3,st.target-1);
+ if(a==='tp')st.target=Math.min(20,st.target+1);
+ if(a==='fm')st.from=Math.max(2000,st.from-10);
+ if(a==='fp')st.from=Math.min(2010,st.from+10);
+ if(a==='um')st.to=Math.max(st.from+19,(st.to||2029)-10);
+ if(a==='up')st.to=Math.min(2029,(st.to||2029)+10);
+ if(a==='start')return start();
+ if(a==='skip'&&P().tokens>0){stop();P().tokens--;draw()}
+ if(a==='pp'){if(playing){audio.pause();playing=false}else{audio.play().then(()=>{playing=true;render()}).catch(()=>{if(st.phase!=='listen')return;pv={id:null,url:undefined};st.cur=take();save();render()});return}}
+ if(a==='retry'){miss=0;pv={id:null,url:undefined};st.cur=take()}
+ if(a==='place')st.phase='place';
+ if(a==='pick')st.pick=i;
+ if(a==='lock'&&st.pick!=null){if(st.players.some((p,i)=>canSteal(i)))st.phase='steal';else check()}
+ if(a==='steal'&&canSteal(i)){st.steal=i;st.spick=null;st.phase='stealpick'}
+ if(a==='spick')st.spick=i;
+ if(a==='scancel'){st.steal=null;st.phase='steal'}
+ if(a==='sok'&&st.spick!=null){st.players[st.steal].tokens--;st.steals.push({p:st.steal,k:st.spick});st.steal=null;st.phase='steal'}
+ if(a==='check'&&st.phase==='steal')check();
+ if(a==='bonus'&&st.bonus===null){st.bonus=true;P().tokens++}
+ if(a==='nobonus')st.bonus=false;
+ if(a==='next'){stop();st.turn=(st.turn+1)%st.players.length;draw();st.phase='listen'}
+ if(a==='menu'){st.prev=st.phase;st.phase='menu'}
+ if(a==='back')st.phase=st.prev||'listen';
+ if(a==='again'){st.names=st.players.map(p=>p.name);return start()}
+ if(a==='new'){stop();st={...DEF,names:st.players?st.players.map(p=>p.name):['',''],target:st.target,nl:st.nl,za:st.za,from:st.from,to:st.to||2029,lang:st.lang}}
+ save();render();if(!['pick','spick'].includes(a))window.scrollTo(0,0);
+});
+render();
+}
+</script>
+</body>
+</html>
