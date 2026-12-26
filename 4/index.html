@@ -1653,11 +1653,9 @@ const NEW=`1954|Mr. Sandman|The Chordettes
 1957|Jingle Bell Rock|Bobby Helms||k
 1957|Blue Christmas|Elvis Presley||k
 1958|Rockin' Around the Christmas Tree|Brenda Lee||k
-1958|Run Rudolph Run|Chuck Berry||k
 1959|Let It Snow! Let It Snow! Let It Snow!|Dean Martin||k
 1963|It's the Most Wonderful Time of the Year|Andy Williams||k
 1963|Christmas (Baby Please Come Home)|Darlene Love||k
-1963|Sleigh Ride|The Ronettes||k
 1964|A Holly Jolly Christmas|Burl Ives||k
 1970|Feliz Navidad|José Feliciano||k
 1970|Santa Claus Is Comin' to Town|The Jackson 5||k
@@ -1666,25 +1664,18 @@ const NEW=`1954|Mr. Sandman|The Chordettes
 1973|I Wish It Could Be Christmas Everyday|Wizzard||k
 1973|Step Into Christmas|Elton John||k
 1974|Lonely This Christmas|Mud||k
-1975|I Believe in Father Christmas|Greg Lake||k
 1978|Flappie|Youp van 't Hek|nl|k
 1978|Mary's Boy Child|Boney M.||k
 1979|Wonderful Christmastime|Paul McCartney||k
 1980|Stop the Cavalry|Jona Lewie||k
-1981|Christmas Wrapping|The Waitresses||k
-1983|2000 Miles|Pretenders||k
-1984|Thank God It's Christmas|Queen||k
 1985|Merry Christmas Everyone|Shakin' Stevens||k
 1986|Driving Home for Christmas|Chris Rea||k
 1987|Fairytale of New York|The Pogues ft. Kirsty MacColl||k
-1994|Stay Another Day|East 17||k
 2001|Wonderful Dream (Holidays Are Coming)|Melanie Thornton||k
 2003|Christmas Time (Don't Let the Bells End)|The Darkness||k
-2010|Christmas Lights|Coldplay||k
 2011|Mistletoe|Justin Bieber||k
 2011|It's Beginning to Look a Lot Like Christmas|Michael Bublé||k
 2013|Underneath the Tree|Kelly Clarkson||k
-2013|One More Sleep|Leona Lewis||k
 2014|Santa Tell Me|Ariana Grande||k
 2017|Snowman|Sia||k
 2021|Merry Christmas|Ed Sheeran & Elton John||k`;
@@ -1857,7 +1848,6 @@ app.addEventListener('click',e=>{
  save();render();if(!['pick','spick'].includes(a))window.scrollTo(0,0);
 });
 render();
-if(location.search==='?check')(async()=>{const o=[];for(const x of S.filter(x=>x.k)){let f=await find(x);o.push((f?'OK ':'MISSING ')+x.y+' '+x.t+' '+(f?decodeURIComponent(f.u).slice(0,40):''));app.innerHTML='<pre>'+esc(o.join('\n'))+'</pre>'}app.innerHTML+='KLAAR'})();
 }
 </script>
 </body>
